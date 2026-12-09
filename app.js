@@ -1,6 +1,6 @@
 const STAGES = ["Насіння", "Паросток", "Росток", "Бутон", "Квітка"];
 const DAYS_UA = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-const STORAGE_KEY = "floraflow_state_v2";
+const STORAGE_KEY = "floraflow_state_v3";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -12,9 +12,9 @@ let state = {
    notifications: false,
    currentStage: 0,
    currentStartDate: new Date().toLocaleDateString("uk-UA"),
-   garden: [], // { id, name, date, sessions, minutes }
-   dailyMinutes: {}, // { "YYYY-MM-DD": number }
-   activeSession: null, // { remainingSec, totalMin, isRunning, updatedAt }
+   garden: [],
+   dailyMinutes: {},
+   activeSession: null,
 };
 
 let timerId = null;
@@ -41,7 +41,6 @@ function saveState() {
    }
 }
 
-// Спливаючі повідомлення (Toast)
 function showToast(message, icon = "🌱") {
    const container = document.getElementById("toast-container");
    if (!container) return;
@@ -61,9 +60,39 @@ function showToast(message, icon = "🌱") {
    }, 2600);
 }
 
+// Модальний діалог Material Design 3
+function openDialog({ art = "", title = "", text = "", actions = [] }) {
+   document.getElementById("dArt").innerHTML = art;
+   document.getElementById("dTitle").textContent = title;
+   document.getElementById("dText").textContent = text;
+
+   const actionsEl = document.getElementById("dActions");
+   actionsEl.innerHTML = "";
+
+   actions.forEach(([label, handler, variant = "outlined"]) => {
+      const btn = document.createElement("button");
+      btn.className = `btn sm ${variant}`;
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+         closeDialog();
+         if (handler) handler();
+      });
+      actionsEl.appendChild(btn);
+   });
+
+   document.getElementById("scrim").classList.add("open");
+   if (actionsEl.lastElementChild) {
+      actionsEl.lastElementChild.focus();
+   }
+}
+
+function closeDialog() {
+   document.getElementById("scrim").classList.remove("open");
+}
+
 function plantSVG(stage) {
-   const G = "#879D92",
-      LEAF = "#BACBBF",
+   const G = "#4A6B5A",
+      LEAF = "#7FA48D",
       PETAL = "#ECCBB8",
       SOIL = "#C9B8A6";
    let s = `<svg viewBox="0 0 150 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
@@ -116,7 +145,6 @@ function sendSystemNotification(msg) {
    }
 }
 
-// Навігація та консистентна шапка (Wireframes 1–4)
 function navigate(route, detailData = null) {
    if (route !== "settings" && route !== "plant-detail") {
       previousRoute = route;
@@ -128,7 +156,6 @@ function navigate(route, detailData = null) {
       .forEach((el) => el.classList.add("hidden"));
    document.getElementById(`view-${route}`).classList.remove("hidden");
 
-   // Активні стани в обох навігаціях (Mobile Tab Bar + Desktop Top Nav)
    const navTarget = route === "plant-detail" ? "garden" : route;
    document.querySelectorAll(".tab-btn, .nav-link").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === navTarget);
@@ -137,7 +164,6 @@ function navigate(route, detailData = null) {
       .getElementById("nav-settings")
       .classList.toggle("active", route === "settings");
 
-   // Кнопка «Назад» в одному й тому самому місці шапки для екранів 2-го рівня
    const backBtn = document.getElementById("btn-header-back");
    const headerTitle = document.getElementById("header-title");
    if (route === "settings") {
@@ -163,11 +189,29 @@ function renderFocus() {
    document.getElementById("time").textContent = fmt(leftSec);
    document.getElementById("garden-subtitle").textContent = state.gardenName;
 
+   const totalSec = state.defaultMin * 60;
+   const pct =
+      totalSec > 0
+         ? Math.max(0, Math.min(100, ((totalSec - leftSec) / totalSec) * 100))
+         : 0;
+   document.getElementById("bar").style.width = `${pct}%`;
+
    const status = document.getElementById("status");
    status.textContent = `${STAGES[state.currentStage]} · ${state.currentStage} / 4 сесії`;
    status.classList.toggle("ok", state.currentStage === 4);
 
    const isRunning = Boolean(timerId);
+   const startBtn = document.getElementById("start");
+   if (isRunning) {
+      startBtn.textContent = "Завершити достроково";
+      startBtn.classList.remove("filled");
+      startBtn.classList.add("tonal");
+   } else {
+      startBtn.textContent = "Почати";
+      startBtn.classList.remove("tonal");
+      startBtn.classList.add("filled");
+   }
+
    document.querySelectorAll("#focus-hub .pill").forEach((pill) => {
       pill.classList.toggle(
          "active",
@@ -178,9 +222,7 @@ function renderFocus() {
 }
 
 function startTimerInterval() {
-   const btn = document.getElementById("start");
-   btn.textContent = "Пауза";
-
+   if (timerId) clearInterval(timerId);
    timerId = setInterval(() => {
       leftSec -= 1;
       state.activeSession = {
@@ -200,22 +242,40 @@ function startTimerInterval() {
    renderFocus();
 }
 
-function toggleTimer() {
-   const btn = document.getElementById("start");
-   if (timerId) {
-      clearInterval(timerId);
-      timerId = null;
-      btn.textContent = "Продовжити";
-      if (state.activeSession) {
-         state.activeSession.isRunning = false;
-         saveState();
-      }
-      renderFocus();
-      showToast("Сесію поставлено на паузу", "⏸️");
+function handleStartClick() {
+   if (!timerId) {
+      startTimerInterval();
+      showToast(`Сесія фокусу розпочата (${state.defaultMin} хв)`, "⏱️");
       return;
    }
-   startTimerInterval();
-   showToast(`Сесія фокусу розпочата (${state.defaultMin} хв)`, "⏱️");
+
+   // Під час активної сесії відкриваємо діалог дострокового завершення без штрафу
+   clearInterval(timerId);
+   timerId = null;
+   renderFocus();
+
+   openDialog({
+      title: "Перервати сесію?",
+      text: "Рослина не втратиться, штрафу немає. Прогрес поточної сесії буде скинуто.",
+      actions: [
+         [
+            "Продовжити",
+            () => {
+               startTimerInterval();
+               showToast("Сесію продовжено", "▶️");
+            },
+            "outlined",
+         ],
+         [
+            "Перервати",
+            () => {
+               resetTimer(true);
+               showToast("Сесію перервано без штрафу", "🌿");
+            },
+            "tonal",
+         ],
+      ],
+   });
 }
 
 function resetTimer(silent = false) {
@@ -223,7 +283,6 @@ function resetTimer(silent = false) {
    timerId = null;
    state.activeSession = null;
    leftSec = state.defaultMin * 60;
-   document.getElementById("start").textContent = "Почати";
    saveState();
    renderFocus();
    if (!silent) showToast("Таймер скинуто", "🔄");
@@ -246,6 +305,7 @@ function finishSession() {
 
    state.currentStage += 1;
    let bloomed = false;
+   const shownStage = state.currentStage;
 
    if (state.currentStage >= 4) {
       bloomed = true;
@@ -257,40 +317,34 @@ function finishSession() {
          sessions: 4,
          minutes: 4 * completedMin,
       });
+      state.currentStage = 0;
    }
 
    leftSec = state.defaultMin * 60;
-   document.getElementById("start").textContent = "Почати";
    saveState();
+   renderFocus();
 
    playGentleChime();
    const msg = bloomed
-      ? "Тюльпан розквітнув і доданий у сад!"
-      : `Сесію завершено! Рослина на стадії «${STAGES[state.currentStage]}».`;
+      ? "Квітка розквітла і додана до вашого саду!"
+      : `Рослина виросла: ${STAGES[shownStage]} (${shownStage} / 4).`;
    sendSystemNotification(msg);
    showToast(
       bloomed
          ? "Квітка розквітла! +1 у сад"
-         : `Рослину полито (${state.currentStage}/4)`,
+         : `Рослину полито (${shownStage}/4)`,
       bloomed ? "🌷" : "💧",
    );
 
-   document.getElementById("focus-hub").classList.add("hidden");
-   const compCard = document.getElementById("completion-card");
-   document.getElementById("completion-plant").innerHTML = plantSVG(
-      state.currentStage,
-   );
-   document.getElementById("completion-title").textContent = bloomed
-      ? "Квітка розквітла!"
-      : "Сесію завершено!";
-   document.getElementById("completion-desc").textContent = msg;
-   compCard.classList.remove("hidden");
-
-   if (bloomed) {
-      state.currentStage = 0;
-      saveState();
-   }
-   renderFocus();
+   openDialog({
+      art: plantSVG(shownStage),
+      title: bloomed ? "Квітка розквітла!" : "Рослина виросла!",
+      text: msg,
+      actions: [
+         ["Ще сесію", null, "outlined"],
+         ["У сад", () => navigate("garden"), "filled"],
+      ],
+   });
 }
 
 function checkInterruptedSession() {
@@ -304,7 +358,6 @@ function checkInterruptedSession() {
    }
 }
 
-// Екран «Сад» (Wireframe 2)
 function renderGarden() {
    document.getElementById("garden-heading").textContent = state.gardenName;
    const emptyEl = document.getElementById("garden-empty");
@@ -333,9 +386,9 @@ function renderGarden() {
          date: state.currentStartDate,
          sessions: state.currentStage,
          minutes: state.currentStage * state.defaultMin,
-         isCurrent: true,
       };
-      const card = document.createElement("div");
+      const card = document.createElement("button");
+      card.type = "button";
       card.className = "garden-item active-plant";
       card.innerHTML = `
       <div class="garden-item-img">${plantSVG(state.currentStage)}</div>
@@ -355,9 +408,9 @@ function renderGarden() {
          date: item.date,
          sessions: item.sessions,
          minutes: item.minutes || 100,
-         isCurrent: false,
       };
-      const card = document.createElement("div");
+      const card = document.createElement("button");
+      card.type = "button";
       card.className = "garden-item";
       card.innerHTML = `
       <div class="garden-item-img">${plantSVG(4)}</div>
@@ -369,7 +422,6 @@ function renderGarden() {
    });
 }
 
-// Екран 2-го рівня: Детальна картка рослини (Wireframe 3)
 function renderPlantDetail(data) {
    document.getElementById("detail-illustration").innerHTML = plantSVG(
       data.stage,
@@ -380,12 +432,10 @@ function renderPlantDetail(data) {
    document.getElementById("detail-minutes").textContent = `${data.minutes} хв`;
 
    document.querySelectorAll("#detail-stages .stage-chip").forEach((chip) => {
-      const chipStage = Number(chip.dataset.stage);
-      chip.classList.toggle("passed", chipStage <= data.stage);
+      chip.classList.toggle("passed", Number(chip.dataset.stage) <= data.stage);
    });
 }
 
-// Екран «Статистика»
 function renderStats() {
    const emptyEl = document.getElementById("stats-empty");
    const chartWrap = document.getElementById("stats-chart-wrap");
@@ -430,7 +480,6 @@ function renderStats() {
    });
 }
 
-// Екран «Налаштування» (Wireframe 4)
 function renderSettings() {
    document.getElementById("input-garden-name").value = state.gardenName;
    document.getElementById("select-break").value = String(state.breakMin);
@@ -509,12 +558,10 @@ async function init() {
       });
    });
 
-   // Навігація (Mobile Tab Bar + Desktop Nav)
    document.querySelectorAll(".tab-btn, .nav-link").forEach((btn) => {
       btn.addEventListener("click", () => navigate(btn.dataset.tab));
    });
 
-   // Кнопка «Назад» у шапці для екранів 2-го рівня
    document.getElementById("btn-header-back").addEventListener("click", () => {
       navigate(currentRoute === "plant-detail" ? "garden" : previousRoute);
    });
@@ -532,22 +579,21 @@ async function init() {
       showToast("Готово до нової сесії", "🌱");
    });
 
-   // Вибір тривалості на головному екрані
    document.querySelectorAll("#focus-hub .pill").forEach((pill) => {
       pill.addEventListener("click", () => {
+         if (pill.disabled) return;
          const min = Number(pill.dataset.min);
          setDuration(min);
          showToast(`Обрано тривалість: ${min} хв`, "⏳");
       });
    });
 
-   document.getElementById("start").addEventListener("click", toggleTimer);
+   document.getElementById("start").addEventListener("click", handleStartClick);
    document
       .getElementById("reset")
       .addEventListener("click", () => resetTimer(false));
    document.getElementById("demo").addEventListener("click", finishSession);
 
-   // Перервана сесія
    document
       .getElementById("btn-resume-interrupted")
       .addEventListener("click", () => {
@@ -566,20 +612,6 @@ async function init() {
          showToast("Розпочато новий відлік", "🔄");
       });
 
-   // Завершення сесії
-   document.getElementById("btn-next-session").addEventListener("click", () => {
-      document.getElementById("completion-card").classList.add("hidden");
-      document.getElementById("focus-hub").classList.remove("hidden");
-      renderFocus();
-   });
-
-   document.getElementById("btn-go-garden").addEventListener("click", () => {
-      document.getElementById("completion-card").classList.add("hidden");
-      document.getElementById("focus-hub").classList.remove("hidden");
-      navigate("garden");
-   });
-
-   // Налаштування (Wireframe 4)
    document
       .getElementById("input-garden-name")
       .addEventListener("change", (e) => {
@@ -588,31 +620,28 @@ async function init() {
          e.target.value = val;
          saveState();
          renderFocus();
-         showToast("Назву саду оновлено", "🌿");
+         showToast("Збережено", "✅");
       });
 
    document.querySelectorAll("#settings-duration .pill").forEach((pill) => {
       pill.addEventListener("click", () => {
          const min = Number(pill.dataset.min);
          setDuration(min);
-         showToast(`Тривалість за замовчуванням: ${min} хв`, "✅");
+         showToast("Збережено", "✅");
       });
    });
 
    document.getElementById("select-break").addEventListener("change", (e) => {
       state.breakMin = Number(e.target.value);
       saveState();
-      showToast(`Тривалість перерви: ${state.breakMin} хв`, "☕");
+      showToast("Збережено", "✅");
    });
 
    document.getElementById("toggle-sound").addEventListener("change", (e) => {
       state.sound = e.target.checked;
       saveState();
       if (state.sound) playGentleChime();
-      showToast(
-         state.sound ? "Звук увімкнено" : "Звук вимкнено",
-         state.sound ? "🔔" : "🔕",
-      );
+      showToast("Збережено", "✅");
    });
 
    document
@@ -621,7 +650,7 @@ async function init() {
          if (!e.target.checked) {
             state.notifications = false;
             saveState();
-            showToast("Сповіщення вимкнено", "🔕");
+            showToast("Збережено", "✅");
             return;
          }
 
@@ -636,7 +665,7 @@ async function init() {
             state.notifications = true;
             saveState();
             document.getElementById("notif-error").classList.add("hidden");
-            showToast("Сповіщення увімкнено", "🔔");
+            showToast("Збережено", "✅");
          } else {
             state.notifications = false;
             e.target.checked = false;
@@ -648,6 +677,10 @@ async function init() {
 
    document.getElementById("btn-notif-help").addEventListener("click", () => {
       document.getElementById("notif-help-text").classList.toggle("hidden");
+   });
+
+   window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDialog();
    });
 
    renderFocus();

@@ -1,276 +1,379 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FloraFlow – Deep Focus</title>
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <!-- Заставка (/splash) -->
-  <section id="splash" class="splash" aria-live="polite">
-    <img src="logo.png" alt="FloraFlow Deep Focus" class="splash-logo">
-    <div class="splash-fallback">🌱 FloraFlow</div>
-    <p class="splash-sub">Гейміфікований таймер фокусу з віртуальним садом</p>
-    <div class="progress" aria-hidden="true"><span></span></div>
-    <p class="splash-ver">Версія 1.2.0 (Lab 4 Adaptive 8pt Grid)</p>
-  </section>
+   <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>FloraFlow – Deep Focus</title>
+      <link rel="icon" type="image/png" href="icon.png" />
+      <link rel="stylesheet" href="style.css" />
+   </head>
+   <body>
+      <!-- Заставка (/splash) -->
+      <section id="splash" class="splash" aria-live="polite">
+         <img src="logo.png" alt="FloraFlow Deep Focus" class="splash-logo" />
+         <div class="splash-fallback">🌱 FloraFlow</div>
+         <p class="splash-sub">
+            Гейміфікований таймер фокусу з віртуальним садом
+         </p>
+         <div class="progress" aria-hidden="true"><span></span></div>
+         <p class="splash-ver">Версія 1.3.0 (Lab 5: Material Design 3)</p>
+      </section>
 
-  <!-- Основний застосунок -->
-  <div id="app" class="app hidden">
-    <!-- Шапка (56 px на мобільному, навігація на десктопі) -->
-    <header class="bar">
-      <div class="bar-inner">
-        <div class="bar-left">
-          <button id="btn-header-back" class="icon-btn hidden" aria-label="Назад" title="Назад">←</button>
-          <img src="icon.png" alt="" class="bar-icon">
-          <span id="header-title" class="bar-title">FloraFlow</span>
-        </div>
+      <!-- Основний застосунок -->
+      <div id="app" class="app hidden">
+         <header class="bar">
+            <div class="bar-inner">
+               <div class="bar-left">
+                  <button
+                     id="btn-header-back"
+                     class="icon-btn hidden"
+                     aria-label="Назад"
+                     title="Назад"
+                  >
+                     ←
+                  </button>
+                  <img src="icon.png" alt="" class="bar-icon" />
+                  <span id="header-title" class="bar-title">FloraFlow</span>
+               </div>
 
-        <!-- Десктопна навігація (на мобільному переходить у нижній Tab Bar) -->
-        <nav class="desktop-nav" aria-label="Десктопна навігація">
-          <button class="nav-link active" data-tab="home">Фокус</button>
-          <button class="nav-link" data-tab="garden">Сад</button>
-          <button class="nav-link" data-tab="stats">Статистика</button>
-        </nav>
+               <nav class="desktop-nav" aria-label="Десктопна навігація">
+                  <button class="nav-link active" data-tab="home">Фокус</button>
+                  <button class="nav-link" data-tab="garden">Сад</button>
+                  <button class="nav-link" data-tab="stats">Статистика</button>
+               </nav>
 
-        <div class="bar-actions">
-          <button id="theme-toggle" class="icon-btn" aria-label="Змінити тему" title="Змінити тему">🌙</button>
-          <button id="nav-settings" class="icon-btn" aria-label="Налаштування" title="Налаштування">⚙️</button>
-        </div>
+               <div class="bar-actions">
+                  <button
+                     id="theme-toggle"
+                     class="icon-btn"
+                     aria-label="Змінити тему"
+                     title="Змінити тему"
+                  >
+                     🌙
+                  </button>
+                  <button
+                     id="nav-settings"
+                     class="icon-btn"
+                     aria-label="Налаштування"
+                     title="Налаштування"
+                  >
+                     ⚙️
+                  </button>
+               </div>
+            </div>
+         </header>
+
+         <main class="content">
+            <!-- 1. РОЗДІЛ «ФОКУС» (/home) -->
+            <section id="view-home" class="view">
+               <!-- Error State: Перервана сесія -->
+               <div
+                  id="interrupted-state"
+                  class="card state-card error-box hidden"
+               >
+                  <h3>Сесію було перервано</h3>
+                  <p id="interrupted-text">
+                     Вкладку закрили, але прогрес збережено: лишилось 12:40
+                  </p>
+                  <div class="state-actions">
+                     <button id="btn-resume-interrupted" class="btn filled">
+                        Продовжити сесію
+                     </button>
+                     <button id="btn-discard-interrupted" class="btn outlined">
+                        Почати заново
+                     </button>
+                  </div>
+                  <p class="no-penalty">
+                     Рослина не втрачається і штрафу немає
+                  </p>
+               </div>
+
+               <!-- Адаптивний хаб фокусу (Z-патерн) -->
+               <div id="focus-hub" class="focus-layout">
+                  <div class="plant-panel">
+                     <div
+                        class="plant-stage-box"
+                        id="plant"
+                        aria-live="polite"
+                     ></div>
+                     <p id="status" class="status">Насіння · 0 / 4 сесії</p>
+                  </div>
+
+                  <div class="control-panel">
+                     <div class="timer-display-wrap">
+                        <span id="garden-subtitle" class="garden-subtitle"
+                           >Мій спокійний сад</span
+                        >
+                        <div id="time" class="time" role="timer">25:00</div>
+                     </div>
+
+                     <div class="progress-line" aria-hidden="true">
+                        <i id="bar"></i>
+                     </div>
+
+                     <div
+                        class="duration-pills"
+                        id="durSeg"
+                        role="group"
+                        aria-label="Вибір тривалості сесії"
+                     >
+                        <button class="pill" data-min="15">15 хв</button>
+                        <button class="pill active" data-min="25">25 хв</button>
+                        <button class="pill" data-min="50">50 хв</button>
+                     </div>
+
+                     <button id="start" class="btn filled cta-main">
+                        Почати
+                     </button>
+
+                     <div class="secondary-actions">
+                        <button id="reset" class="btn outlined sm">
+                           Скинути
+                        </button>
+                        <button
+                           id="demo"
+                           class="btn outlined sm"
+                           title="Завершити сесію одразу (для демонстрації)"
+                        >
+                           +1 крапля (демо)
+                        </button>
+                     </div>
+                     <p class="micro-hint">Одна сесія – одна крапля води</p>
+                  </div>
+               </div>
+            </section>
+
+            <!-- 2. РОЗДІЛ «САД» (/garden) -->
+            <section id="view-garden" class="view hidden">
+               <div class="section-head">
+                  <h2 id="garden-heading">Мій спокійний сад</h2>
+               </div>
+
+               <div id="garden-summary" class="summary-bar">
+                  0 сесій · 0 квіток · 0 паростків
+               </div>
+
+               <div id="garden-empty" class="empty-state">
+                  <div class="empty-sprout">🌱</div>
+                  <h3>Тут ще порожньо</h3>
+                  <p>
+                     Заверши першу сесію фокусу — і в саду почне рости твоя
+                     перша рослина.
+                  </p>
+                  <button class="btn filled sm go-focus-btn">
+                     Почати сесію
+                  </button>
+               </div>
+
+               <div id="garden-grid" class="garden-grid hidden"></div>
+            </section>
+
+            <!-- 2.1 ДЕТАЛЬНА КАРТКА РОСЛИНИ (/garden/detail) -->
+            <section id="view-plant-detail" class="view hidden">
+               <div class="detail-layout">
+                  <div
+                     id="detail-illustration"
+                     class="detail-illustration"
+                  ></div>
+
+                  <div class="detail-info">
+                     <div
+                        id="detail-stages"
+                        class="stage-pills"
+                        aria-label="Стадії росту рослини"
+                     >
+                        <span class="stage-chip" data-stage="1">Паросток</span>
+                        <span class="stage-chip" data-stage="2">Росток</span>
+                        <span class="stage-chip" data-stage="3">Бутон</span>
+                        <span class="stage-chip" data-stage="4">Квітка</span>
+                     </div>
+
+                     <div class="facts-card">
+                        <div class="fact-row">
+                           <span>Посаджено</span>
+                           <strong id="detail-date">сьогодні</strong>
+                        </div>
+                        <div class="fact-row">
+                           <span>Сесій фокусу</span>
+                           <strong id="detail-sessions">0 з 4</strong>
+                        </div>
+                        <div class="fact-row">
+                           <span>Хвилин фокусу</span>
+                           <strong id="detail-minutes">0</strong>
+                        </div>
+                     </div>
+
+                     <button id="btn-detail-focus" class="btn outlined">
+                        Продовжити ріст – Почати сесію
+                     </button>
+                  </div>
+               </div>
+            </section>
+
+            <!-- 3. РОЗДІЛ «СТАТИСТИКА» (/stats) -->
+            <section id="view-stats" class="view hidden">
+               <div class="card">
+                  <div class="card-header">
+                     <h2>Тижнева статистика</h2>
+                     <span id="stats-total" class="badge">0 хв за тиждень</span>
+                  </div>
+                  <p class="hint">
+                     Приватна статистика прогресу. Дані зберігаються лише на
+                     вашому пристрої.
+                  </p>
+
+                  <div id="stats-empty" class="empty-state">
+                     <div class="empty-sprout">📊</div>
+                     <h3>Даних ще немає</h3>
+                     <p>
+                        Почни першу сесію, щоб побачити свій ритм фокусу
+                        протягом тижня.
+                     </p>
+                     <button class="btn filled sm go-focus-btn">
+                        Почни першу сесію
+                     </button>
+                  </div>
+
+                  <div id="stats-chart-wrap" class="chart-wrap hidden">
+                     <div
+                        id="stats-bars"
+                        class="bars"
+                        aria-label="Графік хвилин фокусу за 7 днів"
+                     ></div>
+                  </div>
+               </div>
+            </section>
+
+            <!-- 4. РОЗДІЛ «НАЛАШТУВАННЯ» (/settings) -->
+            <section id="view-settings" class="view hidden">
+               <div class="settings-form">
+                  <div class="form-group">
+                     <span class="group-label">САД</span>
+                     <label for="input-garden-name" class="field-label"
+                        >Назва саду</label
+                     >
+                     <input
+                        type="text"
+                        id="input-garden-name"
+                        class="text-input"
+                        maxlength="32"
+                        placeholder="Мій спокійний сад"
+                     />
+                  </div>
+
+                  <div class="form-group">
+                     <span class="group-label">СЕСІЯ</span>
+                     <label class="field-label">Тривалість фокусу</label>
+                     <div class="duration-pills" id="settings-duration">
+                        <button class="pill" data-min="15">15 хв</button>
+                        <button class="pill active" data-min="25">25 хв</button>
+                        <button class="pill" data-min="50">50 хв</button>
+                     </div>
+
+                     <label for="select-break" class="field-label mt-16"
+                        >Перерва</label
+                     >
+                     <select id="select-break" class="select-input">
+                        <option value="5">5 хвилин</option>
+                        <option value="10">10 хвилин</option>
+                        <option value="15">15 хвилин</option>
+                     </select>
+                  </div>
+
+                  <div class="form-group">
+                     <span class="group-label">ТИША</span>
+                     <div class="toggle-row">
+                        <span>Звук</span>
+                        <label class="switch">
+                           <input type="checkbox" id="toggle-sound" checked />
+                           <span class="slider"></span>
+                        </label>
+                     </div>
+
+                     <div class="toggle-row">
+                        <span>Сповіщення</span>
+                        <label class="switch">
+                           <input type="checkbox" id="toggle-notif" />
+                           <span class="slider"></span>
+                        </label>
+                     </div>
+
+                     <div id="notif-error" class="error-box hidden">
+                        <strong>Сповіщення заблоковано</strong>
+                        <p>
+                           Браузер не дозволяє показувати сповіщення. Таймер
+                           працюватиме, але про кінець сесії не нагадає.
+                        </p>
+                        <button id="btn-notif-help" class="btn outlined sm">
+                           Як увімкнути
+                        </button>
+                        <p id="notif-help-text" class="help-text hidden">
+                           Натисніть на іконку замка 🔒 зліва від адреси сайту →
+                           «Сповіщення» → «Дозволити» та оновіть сторінку.
+                        </p>
+                     </div>
+                  </div>
+
+                  <p class="auto-save-note">Зміни зберігаються автоматично</p>
+               </div>
+
+               <div class="card about" id="about">
+                  <h2>Про застосунок</h2>
+                  <div class="about-row">
+                     <img src="icon.png" alt="" class="about-icon" />
+                     <dl>
+                        <dt>Назва</dt>
+                        <dd>FloraFlow – Deep Focus</dd>
+                        <dt>Версія</dt>
+                        <dd>1.3.0 (M3 + WCAG AA)</dd>
+                        <dt>Автор</dt>
+                        <dd>Циганкова П. Д., гр. 621п</dd>
+                        <dt>Рік</dt>
+                        <dd>2026</dd>
+                     </dl>
+                  </div>
+               </div>
+            </section>
+         </main>
+
+         <!-- Нижня панель вкладок (56 px за 8pt-сіткою) -->
+         <nav class="tab-bar" aria-label="Мобільна навігація">
+            <button class="tab-btn active" data-tab="home">
+               <span>Фокус</span>
+            </button>
+            <button class="tab-btn" data-tab="garden">
+               <span>Сад</span>
+            </button>
+            <button class="tab-btn" data-tab="stats">
+               <span>Статистика</span>
+            </button>
+         </nav>
       </div>
-    </header>
 
-    <main class="content">
-      <!-- 1. РОЗДІЛ «ФОКУС» (/home) -->
-      <section id="view-home" class="view">
-        <!-- Error State: Перервана сесія -->
-        <div id="interrupted-state" class="card state-card error-box hidden">
-          <h3>Сесію було перервано</h3>
-          <p id="interrupted-text">Вкладку закрили, але прогрес збережено: лишилось 12:40</p>
-          <div class="state-actions">
-            <button id="btn-resume-interrupted" class="btn primary">Продовжити сесію</button>
-            <button id="btn-discard-interrupted" class="btn">Почати заново</button>
-          </div>
-          <p class="no-penalty">Рослина не втрачається і штрафу немає</p>
-        </div>
+      <!-- Модальний діалог Material Design 3 (завершення / дострокове переривання) -->
+      <div
+         class="scrim"
+         id="scrim"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="dTitle"
+      >
+         <div class="dialog">
+            <div id="dArt" class="dialog-art"></div>
+            <h2 id="dTitle"></h2>
+            <p id="dText"></p>
+            <div class="dialog-actions" id="dActions"></div>
+         </div>
+      </div>
 
-        <!-- Адаптивний 12-колонковий хаб фокусу (Z-патерн) -->
-        <div id="focus-hub" class="focus-layout">
-          <!-- Колонки 1–6 (Desktop): Зона рослини -->
-          <div class="plant-panel">
-            <div class="plant-stage-box" id="plant" aria-live="polite"></div>
-            <p id="status" class="status">Насіння · 0 / 4 сесій</p>
-          </div>
+      <!-- Спливаючі повідомлення (Toast) -->
+      <div
+         id="toast-container"
+         class="toast-container"
+         aria-live="polite"
+         aria-atomic="true"
+      ></div>
 
-          <!-- Колонки 7–12 (Desktop): Ядро керування сесією + кнопка «Почати» -->
-          <div class="control-panel">
-            <div class="timer-display-wrap">
-              <span id="garden-subtitle" class="garden-subtitle">Мій спокійний сад</span>
-              <div id="time" class="time" role="timer">25:00</div>
-            </div>
-
-            <div class="duration-pills" role="group" aria-label="Вибір тривалості сесії">
-              <button class="pill" data-min="15">15</button>
-              <button class="pill active" data-min="25">25 хв</button>
-              <button class="pill" data-min="50">50</button>
-            </div>
-
-            <button id="start" class="btn primary cta-main">Почати</button>
-
-            <div class="secondary-actions">
-              <button id="reset" class="btn subtle">Скинути</button>
-              <button id="demo" class="btn subtle" title="Завершити сесію одразу (для демонстрації)">+1 крапля (демо)</button>
-            </div>
-            <p class="micro-hint">Одна сесія – одна крапля води</p>
-          </div>
-        </div>
-
-        <!-- Екран завершення та росту рослини -->
-        <div id="completion-card" class="card completion-card hidden">
-          <div id="completion-plant" class="plant-celebrate"></div>
-          <h3 id="completion-title">Сесію завершено!</h3>
-          <p id="completion-desc">Рослина отримала воду та підросла.</p>
-          <div class="state-actions">
-            <button id="btn-next-session" class="btn primary">Ще сесію</button>
-            <button id="btn-go-garden" class="btn">Переглянути сад</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. РОЗДІЛ «САД» (/garden) — Wireframe 2 -->
-      <section id="view-garden" class="view hidden">
-        <div class="section-head">
-          <h2 id="garden-heading">Мій спокійний сад</h2>
-        </div>
-
-        <!-- Зведення прогресу (40 px, одним рядком) -->
-        <div id="garden-summary" class="summary-bar">
-          0 сесій · 0 квіток · 0 паростків
-        </div>
-
-        <!-- Empty State: Порожній сад -->
-        <div id="garden-empty" class="empty-state">
-          <div class="empty-sprout">🌱</div>
-          <h3>Тут ще порожньо</h3>
-          <p>Заверши першу сесію фокусу — і в саду почне рости твоя перша рослина.</p>
-          <button class="btn primary go-focus-btn">Почати сесію</button>
-        </div>
-
-        <!-- Сітка 2 колонки (Mobile) / адаптивна (Desktop) -->
-        <div id="garden-grid" class="garden-grid hidden"></div>
-      </section>
-
-      <!-- 2.1 ДЕТАЛЬНА КАРТКА РОСЛИНИ (/garden/detail) — Wireframe 3 -->
-      <section id="view-plant-detail" class="view hidden">
-        <div class="detail-layout">
-          <div id="detail-illustration" class="detail-illustration"></div>
-
-          <div class="detail-info">
-            <!-- Індикатор 4 стадій -->
-            <div id="detail-stages" class="stage-pills" aria-label="Стадії росту рослини">
-              <span class="stage-chip" data-stage="1">Паросток</span>
-              <span class="stage-chip" data-stage="2">Росток</span>
-              <span class="stage-chip" data-stage="3">Бутон</span>
-              <span class="stage-chip" data-stage="4">Квітка</span>
-            </div>
-
-            <!-- Блок фактів -->
-            <div class="facts-card">
-              <div class="fact-row">
-                <span>Посаджено</span>
-                <strong id="detail-date">сьогодні</strong>
-              </div>
-              <div class="fact-row">
-                <span>Сесій фокусу</span>
-                <strong id="detail-sessions">0 з 4</strong>
-              </div>
-              <div class="fact-row">
-                <span>Хвилин фокусу</span>
-                <strong id="detail-minutes">0</strong>
-              </div>
-            </div>
-
-            <button id="btn-detail-focus" class="btn secondary-cta">Продовжити ріст – Почати сесію</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. РОЗДІЛ «СТАТИСТИКА» (/stats) -->
-      <section id="view-stats" class="view hidden">
-        <div class="card">
-          <div class="card-header">
-            <h2>Тижнева статистика</h2>
-            <span id="stats-total" class="badge">0 хв за тиждень</span>
-          </div>
-          <p class="hint">Приватна статистика прогресу. Дані зберігаються лише на вашому пристрої.</p>
-
-          <!-- Empty State: Порожня статистика -->
-          <div id="stats-empty" class="empty-state">
-            <div class="empty-sprout">📊</div>
-            <h3>Даних ще немає</h3>
-            <p>Почни першу сесію, щоб побачити свій ритм фокусу протягом тижня.</p>
-            <button class="btn primary go-focus-btn">Почни першу сесію</button>
-          </div>
-
-          <!-- Графік хвилин фокусу по днях -->
-          <div id="stats-chart-wrap" class="chart-wrap hidden">
-            <div id="stats-bars" class="bars" aria-label="Графік хвилин фокусу за 7 днів"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. РОЗДІЛ «НАЛАШТУВАННЯ» (/settings) — Wireframe 4 -->
-      <section id="view-settings" class="view hidden">
-        <div class="settings-form">
-          <div class="form-group">
-            <span class="group-label">САД</span>
-            <label for="input-garden-name" class="field-label">Назва саду</label>
-            <input type="text" id="input-garden-name" class="text-input" maxlength="32" placeholder="Мій спокійний сад">
-          </div>
-
-          <div class="form-group">
-            <span class="group-label">СЕСІЯ</span>
-            <label class="field-label">Тривалість фокусу</label>
-            <div class="duration-pills" id="settings-duration">
-              <button class="pill" data-min="15">15</button>
-              <button class="pill active" data-min="25">25 хв</button>
-              <button class="pill" data-min="50">50</button>
-            </div>
-
-            <label for="select-break" class="field-label mt-16">Перерва</label>
-            <select id="select-break" class="select-input">
-              <option value="5">5 хвилин</option>
-              <option value="10">10 хвилин</option>
-              <option value="15">15 хвилин</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <span class="group-label">ТИША</span>
-            <div class="toggle-row">
-              <span>Звук</span>
-              <label class="switch">
-                <input type="checkbox" id="toggle-sound" checked>
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <div class="toggle-row">
-              <span>Сповіщення</span>
-              <label class="switch">
-                <input type="checkbox" id="toggle-notif">
-                <span class="slider"></span>
-              </label>
-            </div>
-
-            <!-- Error State: Сповіщення заблоковано -->
-            <div id="notif-error" class="error-box hidden">
-              <strong>Сповіщення заблоковано</strong>
-              <p>Браузер не дозволяє показувати сповіщення. Таймер працюватиме, але про кінець сесії не нагадає.</p>
-              <button id="btn-notif-help" class="btn">Як увімкнути</button>
-              <p id="notif-help-text" class="help-text hidden">
-                Натисніть на іконку замка 🔒 зліва від адреси сайту → «Сповіщення» → «Дозволити» та оновіть сторінку.
-              </p>
-            </div>
-          </div>
-
-          <p class="auto-save-note">Зміни зберігаються автоматично</p>
-        </div>
-
-        <div class="card about" id="about">
-          <h2>Про застосунок</h2>
-          <div class="about-row">
-            <img src="icon.png" alt="" class="about-icon">
-            <dl>
-              <dt>Назва</dt><dd>FloraFlow – Deep Focus</dd>
-              <dt>Версія</dt><dd>1.2.0 (Lab 4: 8pt Grid & Adaptive)</dd>
-              <dt>Автор</dt><dd>Циганкова П. Д., гр. 621п</dd>
-              <dt>Рік</dt><dd>2026</dd>
-            </dl>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Нижня панель вкладок для мобільних екранів (висота 56 px) -->
-    <nav class="tab-bar" aria-label="Мобільна навігація">
-      <button class="tab-btn active" data-tab="home">
-        <span>Фокус</span>
-      </button>
-      <button class="tab-btn" data-tab="garden">
-        <span>Сад</span>
-      </button>
-      <button class="tab-btn" data-tab="stats">
-        <span>Статистика</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- Спливаючі повідомлення (Toast) -->
-  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
-
-  <script src="app.js"></script>
-</body>
+      <script src="app.js"></script>
+   </body>
 </html>
