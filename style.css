@@ -475,6 +475,16 @@ body {
    font-size: 1rem;
 }
 
+.safe-interrupt-hint {
+   margin: -6px 0 0;
+   font-size: 0.8rem;
+   font-weight: 500;
+   color: var(--on-primary-container);
+   background: var(--primary-container);
+   padding: 4px 10px;
+   border-radius: var(--r-s);
+}
+
 .btn.sm {
    height: var(--control-h);
    padding: 0 16px;
@@ -567,9 +577,20 @@ body {
 }
 
 .garden-item-sub {
+   display: inline-block;
+   width: fit-content;
+   background: var(--surface-2);
+   color: var(--on-surface);
    font-size: 0.8rem;
-   color: var(--on-surface-var);
-   padding: 0 8px 6px;
+   font-weight: 600;
+   border-radius: var(--r-s);
+   margin: 0 8px 6px;
+   padding: 2px 8px;
+}
+
+.garden-item.active-plant .garden-item-sub {
+   background: var(--primary-container);
+   color: var(--on-primary-container);
 }
 
 /* 2.1 ДЕТАЛЬНА КАРТКА РОСЛИНИ */
@@ -650,6 +671,18 @@ body {
    display: flex;
    flex-direction: column;
    gap: var(--gap-lg);
+}
+
+.auto-save-banner {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   padding: 10px 14px;
+   border-radius: var(--r-m);
+   background: var(--primary-container);
+   color: var(--on-primary-container);
+   font-size: 0.88rem;
+   font-weight: 600;
 }
 
 .form-group {
@@ -1100,6 +1133,7 @@ dd {
 
    .duration-pills,
    .btn.cta-main,
+   .safe-interrupt-hint,
    .secondary-actions,
    .progress-line {
       max-width: 340px;

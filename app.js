@@ -202,14 +202,17 @@ function renderFocus() {
 
    const isRunning = Boolean(timerId);
    const startBtn = document.getElementById("start");
+   const safeHint = document.getElementById("interrupt-safe-hint");
    if (isRunning) {
-      startBtn.textContent = "Завершити достроково";
+      startBtn.textContent = "⏹ Завершити достроково";
       startBtn.classList.remove("filled");
       startBtn.classList.add("tonal");
+      if (safeHint) safeHint.classList.remove("hidden");
    } else {
       startBtn.textContent = "Почати";
       startBtn.classList.remove("tonal");
       startBtn.classList.add("filled");
+      if (safeHint) safeHint.classList.add("hidden");
    }
 
    document.querySelectorAll("#focus-hub .pill").forEach((pill) => {

@@ -125,6 +125,12 @@
                      <button id="start" class="btn filled cta-main">
                         Почати
                      </button>
+                     <p
+                        id="interrupt-safe-hint"
+                        class="safe-interrupt-hint hidden"
+                     >
+                        Переривання безпечне — рослина збережеться
+                     </p>
 
                      <div class="secondary-actions">
                         <button id="reset" class="btn outlined sm">
@@ -247,6 +253,9 @@
             <!-- 4. РОЗДІЛ «НАЛАШТУВАННЯ» (/settings) -->
             <section id="view-settings" class="view hidden">
                <div class="settings-form">
+                  <div class="auto-save-banner" aria-live="polite">
+                     ✓ Зміни зберігаються автоматично
+                  </div>
                   <div class="form-group">
                      <span class="group-label">САД</span>
                      <label for="input-garden-name" class="field-label"
@@ -325,7 +334,7 @@
                         <dt>Назва</dt>
                         <dd>FloraFlow – Deep Focus</dd>
                         <dt>Версія</dt>
-                        <dd>1.3.0 (M3 + WCAG AA)</dd>
+                        <dd>1.3.1 (M3 + WCAG AA + ПР6)</dd>
                         <dt>Автор</dt>
                         <dd>Циганкова П. Д., гр. 621п</dd>
                         <dt>Рік</dt>
