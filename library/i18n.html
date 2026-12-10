@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FloraFlow – i18n тест</title>
+<script>
+const q=new URLSearchParams(location.search);const lang=q.get('lang')||'uk';const css=q.get('css')==='v5'?'styles_v5.css':'styles.css';
+document.write('<link rel="stylesheet" href="'+css+'">');
+const L={
+uk:{dir:'ltr',name:'Українська (базова)',t:{focus:'Фокус',garden:'Сад',stats:'Статистика',start:'Почати',stop:'Завершити достроково',min:'хв',stage:'Соняшник · Росток · 2 / 4 сесії',set:'Налаштування',gname:'Назва саду',gval:'Мій спокійний сад',brk:'Перерва',sound:'Звук',notif:'Сповіщення',dlg:'Рослина виросла!',dtxt:'Соняшник: Бутон (3 / 4)',again:'Ще сесію',tog:'У сад'}},
+en:{dir:'ltr',name:'English',t:{focus:'Focus',garden:'Garden',stats:'Stats',start:'Start',stop:'End session early',min:'min',stage:'Sunflower · Shoot · 2 / 4 sessions',set:'Settings',gname:'Garden name',gval:'My calm garden',brk:'Break',sound:'Sound',notif:'Notifications',dlg:'Your plant has grown!',dtxt:'Sunflower: Bud (3 / 4)',again:'One more',tog:'To garden'}},
+de:{dir:'ltr',name:'Deutsch (довгі слова, +35%)',t:{focus:'Konzentration',garden:'Garten',stats:'Auswertungen',start:'Fokussitzung starten',stop:'Sitzung vorzeitig beenden',min:'Min.',stage:'Sonnenblume · Spross · 2 / 4 Fokussitzungen',set:'Einstellungen',gname:'Name des Gartens',gval:'Mein ruhiger Garten',brk:'Pausendauer',sound:'Benachrichtigungston',notif:'Benachrichtigungen',dlg:'Deine Pflanze ist gewachsen!',dtxt:'Sonnenblume: Knospe (3 / 4)',again:'Noch eine Sitzung',tog:'Zum Garten'}},
+ar:{dir:'rtl',name:'العربية (RTL)',t:{focus:'التركيز',garden:'الحديقة',stats:'الإحصاءات',start:'ابدأ',stop:'إنهاء الجلسة مبكراً',min:'د',stage:'عباد الشمس · نبتة · 2 / 4 جلسات',set:'الإعدادات',gname:'اسم الحديقة',gval:'حديقتي الهادئة',brk:'الاستراحة',sound:'الصوت',notif:'الإشعارات',dlg:'نمت نبتتك!',dtxt:'عباد الشمس: برعم (3 / 4)',again:'جلسة أخرى',tog:'إلى الحديقة'}}};
+const C=L[lang];document.documentElement.lang=lang;document.documentElement.dir=C.dir;
+</script>
+<style>body{padding:16px}.col{max-width:390px;margin:0 auto;display:grid;gap:16px}.tag{font:600 12px/16px sans-serif;color:var(--on-surface-var)}.navbar{position:static;border-radius:16px}
+.navbar button{min-width:0}.navbar button span.l{text-align:center}</style></head><body><div class="col" id="c"></div>
+<script>
+const t=C.t;document.getElementById('c').innerHTML=`
+<div class="tag">${C.name} · dir=${C.dir}</div>
+<div class="topbar" style="border-radius:16px"><div class="brand">FloraFlow</div><div class="spacer"></div><button class="icon-btn" aria-label="${t.set}"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg></button></div>
+<div class="plant-card"><div class="stage">${t.stage}</div></div>
+<div class="timer" style="text-align:center">25:00</div>
+<div class="seg"><button aria-pressed="false">15 ${t.min}</button><button aria-pressed="true">25 ${t.min}</button><button aria-pressed="false">50 ${t.min}</button></div>
+<button class="btn filled">${t.start}</button><button class="btn tonal">${t.stop}</button>
+<div class="field"><input value="${t.gval}"><label>${t.gname}</label></div>
+<div class="row"><span>${t.sound}</span><button class="switch" role="switch" aria-checked="true"></button></div>
+<div class="row"><span>${t.notif}</span><button class="switch" role="switch" aria-checked="false"></button></div>
+<div class="dialog" style="width:auto;position:static"><h2>${t.dlg}</h2><p>${t.dtxt}</p><div class="actions"><button class="btn text">${t.again}</button><button class="btn text">${t.tog}</button></div></div>
+<div class="navbar"><button aria-current="page"><span class="pill">●</span><span class="l">${t.focus}</span></button><button><span class="pill">●</span><span class="l">${t.garden}</span></button><button><span class="pill">●</span><span class="l">${t.stats}</span></button></div>`;
+</script></body></html>

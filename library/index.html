@@ -1,0 +1,60 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FloraFlow UI Kit – бібліотека компонентів</title><link rel="stylesheet" href="styles.css">
+<style>
+body{padding:32px}h1{font:400 32px/40px var(--font)}h2{font:500 22px/28px var(--font);margin:40px 0 8px}h3{font:500 14px/20px var(--font);color:var(--on-surface-var);margin:24px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.wrap{max-width:1200px;margin:0 auto}.note{color:var(--on-surface-var);font:400 14px/20px var(--font);max-width:760px}
+table.m{border-collapse:collapse;width:100%}table.m th,table.m td{padding:12px 8px;border-bottom:1px solid var(--outline-var);text-align:center;vertical-align:middle}table.m th{font:500 12px/16px var(--font);color:var(--on-surface-var);text-transform:uppercase}table.m td:first-child,table.m th:first-child{text-align:start;font:500 13px/18px var(--font);width:120px}
+table.m .btn{width:150px}table.p{border-collapse:collapse;width:100%;font:400 14px/20px var(--font)}table.p th,table.p td{padding:8px 12px;border:1px solid var(--outline-var);text-align:start}table.p th{background:var(--primary-container)}
+code{background:var(--surface-2);padding:1px 6px;border-radius:4px;font-size:13px}
+.layer{border:2px dashed var(--outline);border-radius:12px;padding:16px;background:var(--surface-1)}
+.al{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}.al .field{min-width:160px}.al>.tag{font:500 11px/14px var(--font);color:#fff;background:var(--primary);padding:2px 6px;border-radius:4px}
+.demo{display:grid;gap:16px}.slider{display:flex;gap:16px;align-items:center;margin:16px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.pgrid .card{width:auto}
+.badge{display:inline-block;font:500 11px/14px var(--font);background:var(--tertiary-container);color:var(--on-tertiary-container);padding:2px 8px;border-radius:8px}
+</style></head><body><div class="wrap">
+<h1>FloraFlow UI Kit</h1><p class="note">Бібліотека компонентів (аналог Figma Components): мастер-компоненти, варіанти (Variants), властивості екземплярів (Component Properties) та правила Auto Layout. Токени: primary <code>#3F6150</code>, радіуси 8/12/16/28, модуль 8 px.</p>
+
+<h2>1. Button</h2>
+<p class="note">Master component <code>Button</code> · Variants: <code>Type</code> × <code>State</code> · Properties: <code>Label</code> (Text), <code>Leading icon</code> (Boolean), <code>Size</code> (Variant sm/lg), <code>Width</code> (Fill/Hug).</p>
+<table class="m" id="tb"></table>
+<h3>Component Properties (екземпляри)</h3>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+ <button class="btn filled hug">Почати</button>
+ <button class="btn filled hug"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Почати</button>
+ <button class="btn tonal sm">Ще сесію</button><button class="btn outlined sm">У сад</button>
+ <button class="btn filled hug">Завершити достроково та зберегти прогрес</button>
+</div>
+
+<h2>2. PlantCard</h2>
+<p class="note">Master component <code>PlantCard</code> · Variants: <code>Stage</code> = 0…4 · Properties: <code>Name</code> (Text), <code>Show progress</code> (Boolean). Card = Auto Layout vertical, Fill container по ширині, Fixed висота зображення 96 px, Hug по висоті тексту.</p>
+<div class="pgrid" id="pc"></div>
+
+<h2>3. Segmented, Switch row, Text field</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:start">
+ <div><h3>SegmentedButton · Selected = 25</h3><div class="seg"><button aria-pressed="false">15</button><button aria-pressed="true">25</button><button aria-pressed="false">50</button></div></div>
+ <div><h3>SwitchRow · Checked=true/false</h3><div class="row"><span>Звук</span><button class="switch" role="switch" aria-checked="true"></button></div><div class="row" style="margin-top:8px"><span>Сповіщення</span><button class="switch" role="switch" aria-checked="false"></button></div></div>
+ <div><h3>TextField · Label, Value</h3><div class="field"><input value="Мій сад"><label>Назва саду</label></div></div>
+</div>
+
+<h2>4. Auto Layout: Hug / Fill / Fixed</h2>
+<p class="note">Тест поведінки при ресайзі контейнера: змініть ширину і спостерігайте. <b>Fixed</b> – іконка 40 px; <b>Hug</b> – кнопка за вмістом; <b>Fill</b> – поле й картки розтягуються. Картки перебудовуються за правилом <code>wrap</code> без горизонтального скролу.</p>
+<div class="slider"><label for="w">Ширина контейнера:</label><input type="range" id="w" min="320" max="1000" value="560"><b id="wv">560 px</b></div>
+<div class="layer" id="lay" style="width:560px;max-width:100%">
+ <div class="al"><span class="tag">Fixed</span><button class="icon-btn" style="width:40px;height:40px;flex:0 0 40px;background:var(--primary-container)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"/></svg></button>
+   <span class="tag">Fill</span><div class="field" style="flex:1 1 160px"><input value="Поле розтягується"><label>Fill container</label></div>
+   <span class="tag">Hug</span><button class="btn filled hug">Зберегти</button></div>
+ <div class="pgrid" id="pc2" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
+</div>
+</div>
+<script>
+const types=['filled','tonal','outlined','text'],states=[['Default',''],['Hover','is-hover'],['Pressed','is-pressed'],['Focus','is-focus'],['Disabled','dis']];
+let h='<tr><th>Type \\ State</th>'+states.map(s=>'<th>'+s[0]+'</th>').join('')+'</tr>';
+types.forEach(t=>{h+='<tr><td>'+t+'</td>'+states.map(s=>'<td><button class="btn '+t+' '+(s[1]==='dis'?'':s[1])+'"'+(s[1]==='dis'?' disabled':'')+'>Почати</button></td>').join('')+'</tr>'});
+document.getElementById('tb').innerHTML=h;
+const stg=['Насіння','Паросток','Росток','Бутон','Квітка'];
+function plant(s){let x='<svg viewBox="0 0 120 120" height="80" aria-hidden="true"><ellipse cx="60" cy="108" rx="34" ry="6" fill="#CBB79A" opacity=".6"/>';if(s<=0)x+='<path d="M50 104c2-10 18-10 20 0z" fill="#B08A63"/>';if(s>=1)x+='<path d="M60 104V'+(92-s*14)+'" stroke="#4A6B5A" stroke-width="5" stroke-linecap="round"/>';if(s==1)x+='<path d="M60 90c-14 0-20-8-20-16 12 0 20 6 20 16zM60 90c14 0 20-8 20-16-12 0-20 6-20 16z" fill="#7FA48D"/>';if(s>=2)x+='<path d="M60 90c-16 0-24-8-24-18 14 0 24 6 24 18zM60 80c16 0 24-8 24-18-14 0-24 6-24 18z" fill="#7FA48D"/>';if(s==3)x+='<ellipse cx="60" cy="44" rx="9" ry="13" fill="#E0B39E" stroke="#B9806A" stroke-width="2"/>';if(s>=4){for(let i=0;i<8;i++){const a=i*Math.PI/4,cx=60+Math.cos(a)*16,cy=40+Math.sin(a)*16;x+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="9" ry="6" transform="rotate('+i*45+' '+cx+' '+cy+')" fill="#F4D6C6" stroke="#C99A86" stroke-width="1.5"/>'}x+='<circle cx="60" cy="40" r="9" fill="#E6B84F"/>'}return x+'</svg>'}
+const card=(s,n)=>'<div class="card" style="cursor:default"><div class="art">'+plant(s)+'</div><b>'+n+'</b><span>'+stg[s]+' · '+s+' / 4</span></div>';
+document.getElementById('pc').innerHTML=[0,1,2,3,4].map(s=>card(s,['Нова рослина','Ромашка','Лаванда','М\'ята','Соняшник'][s])).join('');
+document.getElementById('pc2').innerHTML=[1,2,3,4,2,0].map(s=>card(s,'Рослина '+(s+1))).join('');
+const w=document.getElementById('w');w.oninput=()=>{document.getElementById('lay').style.width=w.value+'px';document.getElementById('wv').textContent=w.value+' px'};
+</script></body></html>
